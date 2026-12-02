@@ -5,3 +5,106 @@
 
 /* SmartBudgetAI brand-specific showcase */
 .smartbudget-card,.smartbudget-dialog{--accent:#e8c45d;--line:#51452b;--panel:#111217;--text:#f7f4ed;--muted:#c2bdaf;color:var(--text);background:var(--panel)}.smartbudget-card{border-color:#68552b}.smartbudget-card .visual{background:#0c0d10;border-color:#51452b}.sb-cover{width:100%;height:100%;display:flex;align-items:center;gap:9px;padding:25px 10px 14px;background:radial-gradient(ellipse at 75% 35%,#51422270,transparent 70%),#0d0e12}.sb-brand{flex:1;font-weight:900;font-size:16px;line-height:1.1;color:#fff;letter-spacing:-.6px}.sb-brand b{color:#e8c45d}.sb-brand small{display:block;font:9px monospace;letter-spacing:1px;margin-top:9px;color:#e8c45d}.sb-cover .project-cover{width:57%;height:100%;object-fit:contain;object-position:center;border:1px solid #51452b;border-radius:7px}.smartbudget-card .project-number,.smartbudget-card .visual-note{color:#e8c45d;background:#101114dd}.smartbudget-card p,.smartbudget-dialog p{color:var(--muted)}.smartbudget-card .tags span,.smartbudget-dialog .tags span{color:#e8c45d;border-color:#51452b}.smartbudget-dialog{width:min(940px,calc(100% - 24px));padding:30px}.sb-case{padding:24px;border-radius:12px;border:1px solid #51452b;background:linear-gradient(120deg,#2e2718,#111217 75%);display:grid;gap:12px}.sb-case>span{font:11px monospace;letter-spacing:2px;color:#e8c45d}.sb-case strong{font-size:clamp(23px,4vw,36px);line-height:1.15}.sb-features{display:flex;flex-wrap:wrap;gap:8px}.sb-features span{font-size:12px;color:#e8c45d;border:1px solid #51452b;padding:6px 9px;border-radius:5px}.smartbudget-dialog .gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.smartbudget-dialog .gallery-grid a{background:#0d0e12}.smartbudget-dialog .gallery-grid a[hidden]{display:none}.smartbudget-dialog .gallery-grid img{height:auto;width:100%;aspect-ratio:4/5;object-fit:contain;object-position:center;background:#0d0e12;transition:transform .25s}.smartbudget-dialog .gallery-grid a:hover img{transform:scale(1.025)}.smartbudget-dialog .gallery-grid span{padding:10px 12px;font-weight:700}.smartbudget-dialog .btn.secondary{background:#e8c45d;color:#121212;border-color:#e8c45d}.smartbudget-dialog .close{position:sticky;top:0;z-index:5;background:#111217;color:#e8c45d}@media(max-width:520px){.smartbudget-dialog{padding:18px}.smartbudget-dialog .gallery-grid{grid-template-columns:1fr}.smartbudget-dialog .gallery-grid img{aspect-ratio:auto;max-height:500px;object-fit:contain}}
+
+
+/* Decorative robots */
+.hero-companion {
+  position: absolute;
+  right: -2%;
+  bottom: 13%;
+  z-index: 3;
+  width: clamp(96px, 14vw, 172px);
+  margin: 0;
+  isolation: isolate;
+  pointer-events: none;
+  animation: companion-hover 6s ease-in-out infinite;
+}
+
+.hero-companion::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 6% -8%;
+  background: radial-gradient(ellipse, rgba(73, 195, 237, .34), transparent 68%);
+}
+
+.hero-companion img,
+.contact-companion img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.hero-companion img {
+  filter: drop-shadow(0 10px 16px rgba(2, 13, 28, .48));
+}
+
+@keyframes companion-hover {
+  50% { transform: translateY(-8px); }
+}
+
+.contact-panel {
+  display: grid;
+  grid-template-columns: minmax(155px, .65fr) minmax(0, 1.35fr);
+  align-items: center;
+  column-gap: clamp(28px, 5vw, 74px);
+  padding-inline: clamp(30px, 6vw, 76px);
+  text-align: left;
+}
+
+.contact-panel p,
+.contact-panel #copy-status {
+  margin-inline: 0;
+}
+
+.contact-panel .actions,
+.contact-panel .contact-links {
+  justify-content: flex-start;
+}
+
+.contact-companion {
+  position: relative;
+  isolation: isolate;
+  width: min(100%, 258px);
+  margin: 0 auto;
+}
+
+.contact-companion::before {
+  content: '';
+  position: absolute;
+  inset: -13%;
+  z-index: -1;
+  background: radial-gradient(ellipse at 51% 55%, rgba(101, 170, 255, .23), transparent 66%);
+}
+
+.contact-companion img {
+  filter: drop-shadow(0 16px 18px var(--shadow));
+}
+
+@media (max-width: 720px) {
+  .hero-companion {
+    right: 0;
+    bottom: 12%;
+  }
+
+  .contact-panel {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    row-gap: 14px;
+    text-align: center;
+  }
+
+  .contact-panel p,
+  .contact-panel #copy-status {
+    margin-inline: auto;
+  }
+
+  .contact-panel .actions,
+  .contact-panel .contact-links {
+    justify-content: center;
+  }
+
+  .contact-companion {
+    width: clamp(105px, 26vw, 155px);
+  }
+}
