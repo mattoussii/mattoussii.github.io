@@ -157,32 +157,6 @@
 }
 
 
-/* Project architecture and branding */
-.visual .architecture-cover {
-  display: block;
-  width: 100%;
-  height: 100%;
-  padding: 17px 42px;
-  object-fit: contain;
-}
-
-.visual:has(.architecture-cover) .project-number,
-.visual:has(.architecture-cover) .visual-note {
-  z-index: 1;
-  padding: 3px 6px;
-  border-radius: 4px;
-  background: #0b1524;
-}
-
-.visual:has(.project-logo) {
-  background: radial-gradient(ellipse at 50% 65%, rgba(253, 175, 47, .23), transparent 72%), #191610;
-}
-
-.visual .project-logo {
-  display: block;
-  object-fit: contain;
-}
-
 .architecture-link {
   display: grid;
   overflow: hidden;
@@ -199,4 +173,95 @@
 .architecture-link span {
   padding: 8px 12px;
   color: var(--accent);
+}
+
+
+/* App-specific project cards and dialogs */
+.eduguide-card, .eduguide-dialog {
+  --accent: #83deff;
+  --line: #34436b;
+  --panel: #101832;
+  --text: #eef4ff;
+  --muted: #b9c7e5;
+  color: var(--text);
+  background: var(--panel);
+}
+
+.hive-card, .hive-dialog {
+  --accent: #b7eb70;
+  --line: #5a4b31;
+  --panel: #1d1c16;
+  --text: #fff6da;
+  --muted: #d9ccaa;
+  color: var(--text);
+  background: var(--panel);
+}
+
+.eduguide-card .visual {
+  background: radial-gradient(ellipse at 18% 60%, #28245f, transparent 68%),
+              linear-gradient(135deg, #101431, #0b2335);
+  border-color: var(--line);
+}
+
+.hive-card .visual {
+  background: radial-gradient(ellipse at 24% 45%, rgba(242, 175, 25, .31), transparent 66%),
+              linear-gradient(135deg, #2a2112, #171d11);
+  border-color: var(--line);
+}
+
+.app-cover {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(65px, .65fr) minmax(0, 1.45fr);
+  align-items: center;
+  gap: 9px;
+  padding: 25px 12px 23px;
+}
+
+.app-cover-brand,
+.app-cover-screen {
+  display: block;
+  max-width: 100%;
+  width: 100%;
+  height: auto;
+  max-height: 102px;
+  object-fit: contain;
+}
+
+.hive-card .app-cover-brand {
+  width: auto;
+  max-height: 92px;
+  justify-self: center;
+}
+
+.app-cover-screen {
+  border-radius: 8px;
+  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, .45));
+}
+
+.eduguide-dialog, .hive-dialog {
+  width: min(850px, calc(100% - 24px));
+}
+
+.eduguide-dialog p, .hive-dialog p {
+  color: var(--muted);
+}
+
+.app-gallery {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.app-gallery img {
+  height: auto;
+  aspect-ratio: 2 / 1;
+  object-fit: contain;
+  background: var(--panel);
+}
+
+@media (max-width: 520px) {
+  .app-gallery {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
