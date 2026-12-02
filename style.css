@@ -108,3 +108,50 @@
     width: clamp(105px, 26vw, 155px);
   }
 }
+
+/* Section illustrations */
+.section-title {
+  display: grid;
+  grid-template-columns: clamp(70px, 10vw, 116px) minmax(0, 1fr);
+  align-items: center;
+  column-gap: clamp(14px, 2.3vw, 29px);
+}
+
+.section-title h2 {
+  margin: 8px 0 0;
+}
+
+.section-robot {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+}
+
+.section-robot::before {
+  position: absolute;
+  z-index: -1;
+  inset: 8% -12% 0;
+  content: '';
+  background: radial-gradient(ellipse, rgba(101, 170, 255, .2), transparent 67%);
+}
+
+.section-robot img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 12px var(--shadow));
+}
+
+@media (min-width: 641px) and (max-width: 860px) {
+  .section-title {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    row-gap: 10px;
+  }
+
+  .section-robot {
+    width: 80px;
+  }
+}
