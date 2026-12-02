@@ -155,3 +155,48 @@
     width: 80px;
   }
 }
+
+
+/* Project architecture and branding */
+.visual .architecture-cover {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 17px 42px;
+  object-fit: contain;
+}
+
+.visual:has(.architecture-cover) .project-number,
+.visual:has(.architecture-cover) .visual-note {
+  z-index: 1;
+  padding: 3px 6px;
+  border-radius: 4px;
+  background: #0b1524;
+}
+
+.visual:has(.project-logo) {
+  background: radial-gradient(ellipse at 50% 65%, rgba(253, 175, 47, .23), transparent 72%), #191610;
+}
+
+.visual .project-logo {
+  display: block;
+  object-fit: contain;
+}
+
+.architecture-link {
+  display: grid;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+
+.architecture-link img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.architecture-link span {
+  padding: 8px 12px;
+  color: var(--accent);
+}
