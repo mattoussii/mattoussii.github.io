@@ -265,3 +265,39 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+
+/* InventoryManager desktop project */
+.inventory-card, .inventory-dialog {
+  --accent: #89cef8;
+  --line: #405d78;
+  --panel: #162537;
+  --text: #f1f7fd;
+  --muted: #c2d2e2;
+  color: var(--text);
+  background: var(--panel);
+}
+
+.inventory-card .visual {
+  border-color: var(--line);
+  background: linear-gradient(135deg, #263d50, #132438);
+}
+
+.app-cover-wide {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  padding-inline: 28px;
+}
+
+.app-cover-wide .app-cover-screen {
+  width: auto;
+  max-width: 100%;
+}
+
+.inventory-dialog {
+  width: min(850px, calc(100% - 24px));
+}
+
+.inventory-dialog p {
+  color: var(--muted);
+}
