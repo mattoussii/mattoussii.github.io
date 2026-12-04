@@ -61,10 +61,209 @@ const projectEvidence = p => {
 
 const grid=document.querySelector('#project-grid');grid.innerHTML=projects.map((p,i)=>`<article class="project-card reveal ${projectClass(p,"card")}" data-type="${p.type}"><div class="visual"><span class="project-number">PROJECT / 0${i+1}</span>${projectArtwork(p)}<span class="visual-note">${artworkLabel(p)}</span></div><div class="project-body"><span class="status ${p.status==='In progress'?'ongoing':''}">● ${p.status}</span><h3>${p.title}</h3><p>${p.desc}</p><div class="tags">${tags(p.tags)}</div><button class="details" data-index="${i}" aria-label="Explore ${p.title}">Explore project ↗</button></div></article>`).join('');
 document.querySelector('#skill-grid').innerHTML=skills.map(s=>`<article class="skill-card"><span class="glyph">${s[0].replace('<','&lt;')}</span><h3>${s[1]}</h3><div class="tags">${tags(s[2].split('|'))}</div></article>`).join('');
-const dialog=document.querySelector('#project-dialog');document.querySelectorAll('.details').forEach(b=>b.addEventListener('click',()=>{const p=projects[+b.dataset.index];dialog.className=projectClass(p,'dialog');dialog.scrollTop=0;document.querySelector('#dialog-content').innerHTML=`<span class="status ${p.status==='In progress'?'ongoing':''}">${p.status}</span><h2>${p.title}</h2>${p.screens?`<div class="sb-case"><span>FINTECH / APPLIED AI</span><strong>Your finances, in focus.</strong><div class="sb-features"><span>Financial analytics</span><span>Budget tracking</span><span>Moving-average forecasts</span></div></div>`:p.showcase?"":`<div class="visual">${projectArtwork(p)}<span class="visual-note">${artworkLabel(p)}</span></div>`}<p style="margin-top:20px">${p.detail}</p>${projectEvidence(p)}<h3>Technology stack</h3><div class="tags">${tags(p.tags)}</div><p style="font-size:12px;margin-top:20px">${p.screens?'Development preview; additional features are being refined.':p.showcase?p.showcase.note:'Project summary based on the CV. Diagram is illustrative, not a product screenshot.'}</p>`;dialog.showModal()}));document.querySelector('.close').onclick=()=>dialog.close();dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
+setupProjectReel();
+const dialog=document.querySelector('#project-dialog');document.querySelectorAll('.details, .reel-card').forEach(b=>b.addEventListener('click',()=>{const p=projects[+b.dataset.index];dialog.className=projectClass(p,'dialog');dialog.scrollTop=0;document.querySelector('#dialog-content').innerHTML=`<span class="status ${p.status==='In progress'?'ongoing':''}">${p.status}</span><h2>${p.title}</h2>${p.screens?`<div class="sb-case"><span>FINTECH / APPLIED AI</span><strong>Your finances, in focus.</strong><div class="sb-features"><span>Financial analytics</span><span>Budget tracking</span><span>Moving-average forecasts</span></div></div>`:p.showcase?"":`<div class="visual">${projectArtwork(p)}<span class="visual-note">${artworkLabel(p)}</span></div>`}<p style="margin-top:20px">${p.detail}</p>${projectEvidence(p)}<h3>Technology stack</h3><div class="tags">${tags(p.tags)}</div><p style="font-size:12px;margin-top:20px">${p.screens?'Development preview; additional features are being refined.':p.showcase?p.showcase.note:'Project summary based on the CV. Diagram is illustrative, not a product screenshot.'}</p>`;dialog.showModal()}));document.querySelector('.close').onclick=()=>dialog.close();dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
 document.querySelectorAll('.filters button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.filters button').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',x===b)});document.querySelectorAll('.project-card').forEach(c=>{c.hidden=b.dataset.filter!=='all'&&c.dataset.type!==b.dataset.filter;if(!c.hidden)c.classList.add('visible')})});
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;if(!reduced&&'IntersectionObserver'in window){const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');observer.unobserve(e.target)}}),{threshold:.08});document.querySelectorAll('.reveal').forEach(el=>{el.classList.add('ready');observer.observe(el)})}
 const menu=document.querySelector('.menu'),nav=document.querySelector('#navlinks');menu.onclick=()=>{const on=nav.classList.toggle('open');menu.setAttribute('aria-expanded',on)};nav.querySelectorAll('a').forEach(a=>a.onclick=()=>{nav.classList.remove('open');menu.setAttribute('aria-expanded','false')});const theme=document.querySelector('#theme');try{if(localStorage.getItem('theme')==='light')document.body.classList.add('light')}catch{}theme.onclick=()=>{document.body.classList.toggle('light');try{localStorage.setItem('theme',document.body.classList.contains('light')?'light':'dark')}catch{}};
-document.querySelector('#copy-email').onclick=async()=>{const email='aymen.mattoussii@gmail.com';try{await navigator.clipboard.writeText(email);document.querySelector('#copy-status').textContent='Email copied!'}catch{document.querySelector('#copy-status').textContent=email}};document.querySelector('#year').textContent=new Date().getFullYear();addEventListener('scroll',()=>{document.querySelector('.progress').style.width=(100*scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight))+'%'},{passive:true});
+document.querySelector('#copy-email').onclick=async()=>{const email='aymen.mattoussii@gmail.com';try{await navigator.clipboard.writeText(email);document.querySelector('#copy-status').textContent='Email copied!'}catch{document.querySelector('#copy-status').textContent=email}};document.querySelector('#year').textContent=new Date().getFullYear();startScrollEffects();
 if(!reduced){const words=['Applied AI','Generative AI','Machine Learning','Intelligent Software'];let wi=0,n=words[0].length,back=true;const typed=document.querySelector('#typed');function type(){const w=words[wi];n+=back?-1:1;typed.textContent=w.slice(0,n);if(n===0){back=false;wi=(wi+1)%words.length;setTimeout(type,300)}else if(!back&&n===w.length){back=true;setTimeout(type,1600)}else setTimeout(type,back?50:85)}setTimeout(type,1800);
 const canvas=document.querySelector('#network'),ctx=canvas.getContext('2d');let points=[],w,h;function resize(){w=canvas.clientWidth;h=canvas.clientHeight;const d=Math.min(devicePixelRatio,2);canvas.width=w*d;canvas.height=h*d;ctx.setTransform(d,0,0,d,0,0);points=Array.from({length:Math.min(65,Math.floor(w/15))},()=>({x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-.5)*.35,vy:(Math.random()-.5)*.35}))}resize();addEventListener('resize',resize);function draw(){ctx.clearRect(0,0,w,h);for(let i=0;i<points.length;i++){const p=points[i];p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>w)p.vx*=-1;if(p.y<0||p.y>h)p.vy*=-1;ctx.fillStyle='#56e4c1';ctx.beginPath();ctx.arc(p.x,p.y,1.6,0,Math.PI*2);ctx.fill();for(let j=i+1;j<points.length;j++){const q=points[j],d=Math.hypot(p.x-q.x,p.y-q.y);if(d<120){ctx.strokeStyle=`rgba(86,228,193,${(1-d/120)*.35})`;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke()}}}requestAnimationFrame(draw)}draw()}
+
+/* Keep the project showcase in the same details dialog as the project grid. */
+function setupProjectReel() {
+  const reel = document.querySelector('.project-reel');
+  const viewport = reel.querySelector('.reel-viewport');
+  const track = reel.querySelector('.reel-track');
+  const toggle = reel.querySelector('[data-reel-toggle]');
+  const preference = matchMedia('(prefers-reduced-motion: reduce)');
+  const featured = projects.filter(project => project.showcase || project.screens);
+  const cards = repeated => featured.map(project => {
+    const image = project.showcase ? showcaseAsset(project.showcase, project.showcase.cover) : `${screenshotRoot}login.webp`;
+    return `
+    <button type="button" class="reel-card ${projectClass(project, 'card')}"
+      data-index="${projects.indexOf(project)}" aria-haspopup="dialog"${repeated ? ' tabindex="-1" aria-hidden="true"' : ''}>
+      <span class="reel-frame"><img src="${image}" alt="" loading="lazy" decoding="async" draggable="false"></span>
+      <span class="reel-caption"><strong>${project.title}</strong><span aria-hidden="true">↗</span></span>
+    </button>`;
+  }).join('');
+  track.innerHTML = `<div class="reel-group">${cards(false)}</div><div class="reel-group">${cards(true)}</div>`;
+  const [originals, copies] = track.children;
+  const tiles = [...track.querySelectorAll('.reel-card')];
+  reel.hidden = false;
+
+  let frame = 0;
+  let lastTime = null;
+  let fraction = 0;
+  let pauseUntil = 0;
+  let userPaused = preference.matches;
+  let inView = !('IntersectionObserver' in window);
+  let drag = null;
+  let suppressClick = false;
+
+  const cycle = () => copies.offsetLeft - originals.offsetLeft;
+  const updateToggle = () => {
+    toggle.textContent = userPaused ? 'Play' : 'Pause';
+    toggle.setAttribute('aria-label', userPaused ? 'Play project showcase' : 'Pause project showcase');
+  };
+  const pose = () => {
+    if (preference.matches) return;
+    const {width} = viewport.getBoundingClientRect();
+    if (!width) return;
+    const center = viewport.scrollLeft + width / 2;
+    const distances = tiles.map(tile => (tile.offsetLeft + tile.offsetWidth / 2 - center) / (width / 2));
+    tiles.forEach((tile, index) => {
+      const distance = distances[index];
+      const turn = Math.max(-1, Math.min(1, distance));
+      tile.style.setProperty('--reel-angle', `${-turn * 13}deg`);
+      tile.style.setProperty('--reel-drop', `${Math.abs(turn) * 11}px`);
+    });
+  };
+  const schedule = () => {
+    if (!frame) frame = requestAnimationFrame(tick);
+  };
+  const tick = time => {
+    frame = 0;
+    const canMove = inView && !document.hidden && !userPaused &&
+      !reel.matches(':hover') && !viewport.matches(':focus-within') && !drag &&
+      !document.querySelector('#project-dialog').open && time >= pauseUntil;
+    if (canMove) {
+      fraction += Math.min(50, lastTime === null ? 0 : time - lastTime) * .032;
+      const pixels = Math.floor(fraction);
+      if (pixels) {
+        const span = cycle();
+        if (span) viewport.scrollLeft = (viewport.scrollLeft + pixels) % span;
+        fraction -= pixels;
+      }
+    }
+    lastTime = canMove ? time : null;
+    pose();
+    if (inView && !document.hidden && !userPaused) schedule();
+  };
+
+  toggle.addEventListener('click', () => {
+    userPaused = !userPaused;
+    updateToggle();
+    schedule();
+  });
+  preference.addEventListener('change', event => {
+    userPaused = event.matches;
+    updateToggle();
+    schedule();
+  });
+  updateToggle();
+  if ('IntersectionObserver' in window) {
+    const visibility = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      schedule();
+    });
+    visibility.observe(viewport);
+  }
+  document.addEventListener('visibilitychange', schedule);
+  viewport.addEventListener('scroll', schedule, {passive: true});
+  window.addEventListener('resize', schedule, {passive: true});
+
+  const move = direction => {
+    pauseUntil = performance.now() + 1800;
+    const left = viewport.scrollLeft;
+    const stops = tiles.map(tile => tile.offsetLeft - originals.offsetLeft);
+    const destination = direction > 0
+      ? (stops.find(stop => stop > left + 4) ?? 0)
+      : (stops.findLast(stop => stop < left - 4) ?? stops[featured.length - 1]);
+    viewport.scrollTo({left: destination, behavior: preference.matches ? 'auto' : 'smooth'});
+  };
+  reel.querySelectorAll('[data-reel-step]').forEach(button => {
+    button.addEventListener('click', () => move(Number(button.dataset.reelStep)));
+  });
+  viewport.addEventListener('keydown', event => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    move(event.key === 'ArrowRight' ? 1 : -1);
+  });
+  viewport.addEventListener('wheel', event => {
+    if (event.deltaX || event.shiftKey) pauseUntil = performance.now() + 1800;
+  }, {passive: true});
+
+  viewport.addEventListener('pointerdown', event => {
+    if (event.pointerType === 'touch') {
+      pauseUntil = performance.now() + 2200;
+      return;
+    }
+    if (event.button !== 0 || !event.target.closest('.reel-card')) return;
+    suppressClick = false;
+    drag = {id: event.pointerId, x: event.clientX, left: viewport.scrollLeft, moved: false};
+  });
+  viewport.addEventListener('pointermove', event => {
+    if (drag?.id !== event.pointerId) return;
+    const distance = event.clientX - drag.x;
+    if (!drag.moved && Math.abs(distance) < 7) return;
+    if (!drag.moved) {
+      drag.moved = true;
+      viewport.setPointerCapture(event.pointerId);
+      viewport.classList.add('dragging');
+    }
+    viewport.scrollLeft = drag.left - distance;
+  });
+  const release = event => {
+    if (drag?.id !== event.pointerId) return;
+    suppressClick = drag.moved;
+    drag = null;
+    viewport.classList.remove('dragging');
+    pauseUntil = performance.now() + 1800;
+  };
+  viewport.addEventListener('pointerup', release);
+  viewport.addEventListener('pointercancel', release);
+  viewport.addEventListener('lostpointercapture', release);
+  viewport.addEventListener('pointerleave', event => {
+    if (drag && !drag.moved) release(event);
+  });
+  viewport.addEventListener('click', event => {
+    if (!suppressClick) return;
+    suppressClick = false;
+    if (event.detail === 0) return;
+    event.preventDefault();
+    event.stopPropagation();
+  }, true);
+  schedule();
+}
+
+function startScrollEffects() {
+  const preference = matchMedia('(prefers-reduced-motion: reduce)');
+  const progress = document.querySelector('.progress');
+  const main = document.querySelector('main');
+  const characters = [...document.querySelectorAll('.hero-art, .section-robot, .contact-companion')];
+  const links = [...document.querySelectorAll('#navlinks a[href^="#"]')].map(link =>
+    [link, document.querySelector(link.hash)]);
+  let frame = 0;
+  const render = () => {
+    frame = 0;
+    const position = scrollY;
+    const height = innerHeight;
+    const total = Math.max(1, document.documentElement.scrollHeight - height);
+    progress.style.width = `${100 * Math.min(1, Math.max(0, position / total))}%`;
+    const reduce = preference.matches;
+    main.style.setProperty('--scroll-glow', reduce ? '0px' : `${position / total * 180}px`);
+    for (const element of characters) {
+      const bounds = element.getBoundingClientRect();
+      const center = bounds.top + bounds.height / 2;
+      const displacement = Math.max(-19, Math.min(19, (height / 2 - center) * .065));
+      element.style.setProperty('--scroll-shift', reduce ? '0px' : `${displacement}px`);
+    }
+    let active;
+    for (const [link, section] of links) {
+      if (section.getBoundingClientRect().top <= height * .42) active = link;
+    }
+    if (position > 0 && position >= total - 2) active = links.at(-1)[0];
+    for (const [link] of links) {
+      if (link === active) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    }
+  };
+  const schedule = () => {
+    if (!frame) frame = requestAnimationFrame(render);
+  };
+  addEventListener('scroll', schedule, {passive: true});
+  addEventListener('resize', schedule, {passive: true});
+  preference.addEventListener('change', schedule);
+  render();
+}
