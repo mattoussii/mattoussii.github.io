@@ -59,7 +59,10 @@ const projectEvidence = p => {
   return appGallery(p) + architecture + source;
 };
 
-const grid=document.querySelector('#project-grid');grid.innerHTML=projects.map((p,i)=>`<article class="project-card reveal ${projectClass(p,"card")}" data-type="${p.type}"><div class="visual"><span class="project-number">PROJECT / 0${i+1}</span>${projectArtwork(p)}<span class="visual-note">${artworkLabel(p)}</span></div><div class="project-body"><span class="status ${p.status==='In progress'?'ongoing':''}">● ${p.status}</span><h3>${p.title}</h3><p>${p.desc}</p><div class="tags">${tags(p.tags)}</div><button class="details" data-index="${i}" aria-label="Explore ${p.title}">Explore project ↗</button></div></article>`).join('');
+const featuredProjects = projects.filter(project => project.showcase || project.screens);
+const additionalProjects = projects.filter(project => !featuredProjects.includes(project));
+const grid=document.querySelector('#project-grid');
+grid.innerHTML=additionalProjects.map(p=>{const i=projects.indexOf(p);return `<article class="project-card reveal ${projectClass(p,"card")}" data-type="${p.type}"><div class="visual"><span class="project-number">PROJECT / 0${i+1}</span>${projectArtwork(p)}<span class="visual-note">${artworkLabel(p)}</span></div><div class="project-body"><span class="status ${p.status==='In progress'?'ongoing':''}">● ${p.status}</span><h3>${p.title}</h3><p>${p.desc}</p><div class="tags">${tags(p.tags)}</div><button class="details" data-index="${i}" aria-label="Explore ${p.title}">Explore project ↗</button></div></article>`;}).join('');
 document.querySelector('#skill-grid').innerHTML=skills.map(s=>`<article class="skill-card"><span class="glyph">${s[0].replace('<','&lt;')}</span><h3>${s[1]}</h3><div class="tags">${tags(s[2].split('|'))}</div></article>`).join('');
 setupProjectReel();
 const dialog=document.querySelector('#project-dialog');document.querySelectorAll('.details, .reel-card').forEach(b=>b.addEventListener('click',()=>{const p=projects[+b.dataset.index];dialog.className=projectClass(p,'dialog');dialog.scrollTop=0;document.querySelector('#dialog-content').innerHTML=`<span class="status ${p.status==='In progress'?'ongoing':''}">${p.status}</span><h2>${p.title}</h2>${p.screens?`<div class="sb-case"><span>FINTECH / APPLIED AI</span><strong>Your finances, in focus.</strong><div class="sb-features"><span>Financial analytics</span><span>Budget tracking</span><span>Moving-average forecasts</span></div></div>`:p.showcase?"":`<div class="visual">${projectArtwork(p)}<span class="visual-note">${artworkLabel(p)}</span></div>`}<p style="margin-top:20px">${p.detail}</p>${projectEvidence(p)}<h3>Technology stack</h3><div class="tags">${tags(p.tags)}</div><p style="font-size:12px;margin-top:20px">${p.screens?'Development preview; additional features are being refined.':p.showcase?p.showcase.note:'Project summary based on the CV. Diagram is illustrative, not a product screenshot.'}</p>`;dialog.showModal()}));document.querySelector('.close').onclick=()=>dialog.close();dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
@@ -77,18 +80,26 @@ function setupProjectReel() {
   const track = reel.querySelector('.reel-track');
   const toggle = reel.querySelector('[data-reel-toggle]');
   const preference = matchMedia('(prefers-reduced-motion: reduce)');
-  const featured = projects.filter(project => project.showcase || project.screens);
-  const cards = repeated => featured.map(project => {
-    const image = project.showcase ? showcaseAsset(project.showcase, project.showcase.cover) : `${screenshotRoot}login.webp`;
+  const cards = repeated => featuredProjects.map(project => {
+    const files = project.showcase
+      ? [project.showcase.cover, project.showcase.screens.find(([, file]) => file !== project.showcase.cover)[1]]
+          .map(file => showcaseAsset(project.showcase, file))
+      : [`${screenshotRoot}dashboard.webp`, `${screenshotRoot}forecast.webp`];
     return `
     <button type="button" class="reel-card ${projectClass(project, 'card')}"
       data-index="${projects.indexOf(project)}" aria-haspopup="dialog"${repeated ? ' tabindex="-1" aria-hidden="true"' : ''}>
-      <span class="reel-frame"><img src="${image}" alt="" loading="lazy" decoding="async" draggable="false"></span>
-      <span class="reel-caption"><strong>${project.title}</strong><span aria-hidden="true">↗</span></span>
+      <span class="reel-frame">
+        <img src="${files[0]}" alt="" decoding="async" draggable="false">
+        <img class="reel-alternate" src="${files[1]}" alt="" decoding="async" draggable="false">
+      </span>
+      <span class="reel-caption">
+        <strong>${project.title}</strong><span aria-hidden="true">↗</span>
+        <small>${project.desc}</small>
+      </span>
     </button>`;
   }).join('');
-  track.innerHTML = `<div class="reel-group">${cards(false)}</div><div class="reel-group">${cards(true)}</div>`;
-  const [originals, copies] = track.children;
+  track.innerHTML = `<div class="reel-group">${cards(true)}</div><div class="reel-group">${cards(false)}</div><div class="reel-group">${cards(true)}</div>`;
+  const [, originals, copies] = track.children;
   const tiles = [...track.querySelectorAll('.reel-card')];
   reel.hidden = false;
 
@@ -102,6 +113,14 @@ function setupProjectReel() {
   let suppressClick = false;
 
   const cycle = () => copies.offsetLeft - originals.offsetLeft;
+  const centeredOffset = tile => tile.offsetLeft + (tile.offsetWidth - viewport.clientWidth) / 2;
+  const startOffset = () => centeredOffset(originals.firstElementChild);
+  const wrapOffset = position => {
+    const span = cycle();
+    const start = startOffset();
+    return span > 0 ? start + ((position - start) % span + span) % span : position;
+  };
+  viewport.scrollLeft = startOffset();
   const updateToggle = () => {
     toggle.textContent = userPaused ? 'Play' : 'Pause';
     toggle.setAttribute('aria-label', userPaused ? 'Play project showcase' : 'Pause project showcase');
@@ -115,8 +134,10 @@ function setupProjectReel() {
     tiles.forEach((tile, index) => {
       const distance = distances[index];
       const turn = Math.max(-1, Math.min(1, distance));
-      tile.style.setProperty('--reel-angle', `${-turn * 13}deg`);
-      tile.style.setProperty('--reel-drop', `${Math.abs(turn) * 11}px`);
+      const edge = Math.pow(Math.abs(turn), 1.45);
+      tile.style.setProperty('--reel-angle', `${turn * 50}deg`);
+      tile.style.setProperty('--reel-bank', `${-turn * 7}deg`);
+      tile.style.setProperty('--reel-rise', `${-edge * Math.min(66, width * .045)}px`);
     });
   };
   const schedule = () => {
@@ -127,12 +148,13 @@ function setupProjectReel() {
     const canMove = inView && !document.hidden && !userPaused &&
       !reel.matches(':hover') && !viewport.matches(':focus-within') && !drag &&
       !document.querySelector('#project-dialog').open && time >= pauseUntil;
+    reel.classList.toggle('reel-playing', canMove && !preference.matches);
     if (canMove) {
-      fraction += Math.min(50, lastTime === null ? 0 : time - lastTime) * .032;
+      const speed = Math.min(132, Math.max(48, viewport.clientWidth * .087));
+      fraction += Math.min(50, lastTime === null ? 0 : time - lastTime) * speed / 1000;
       const pixels = Math.floor(fraction);
       if (pixels) {
-        const span = cycle();
-        if (span) viewport.scrollLeft = (viewport.scrollLeft + pixels) % span;
+        viewport.scrollLeft = wrapOffset(viewport.scrollLeft + pixels);
         fraction -= pixels;
       }
     }
@@ -166,10 +188,12 @@ function setupProjectReel() {
   const move = direction => {
     pauseUntil = performance.now() + 1800;
     const left = viewport.scrollLeft;
-    const stops = tiles.map(tile => tile.offsetLeft - originals.offsetLeft);
+    const stops = tiles.map(centeredOffset);
+    const max = viewport.scrollWidth - viewport.clientWidth;
+    const reachable = stops.filter(stop => stop >= 0 && stop <= max);
     const destination = direction > 0
-      ? (stops.find(stop => stop > left + 4) ?? 0)
-      : (stops.findLast(stop => stop < left - 4) ?? stops[featured.length - 1]);
+      ? (reachable.find(stop => stop > left + 4) ?? startOffset())
+      : (reachable.findLast(stop => stop < left - 4) ?? startOffset() + cycle());
     viewport.scrollTo({left: destination, behavior: preference.matches ? 'auto' : 'smooth'});
   };
   reel.querySelectorAll('[data-reel-step]').forEach(button => {
